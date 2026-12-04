@@ -42,10 +42,10 @@
     .cats{grid-template-columns:1fr;gap:20px;padding-block:32px} .banner{align-items:start;min-height:640px;padding-top:40px} .banner img{height:56%;right:-60px} .facts{gap:24px;padding-block:36px} .grid{gap:28px 12px} .shop{padding-block:52px} .club{grid-template-columns:1fr;padding-block:56px;gap:28px} .pinfo{grid-template-columns:1fr} .pinfo .price{grid-area:auto}
   }
   /* intro: figures on a canvas in front of live text; the last two scenes use the page's own logo letters */
-  #intro{display:none} .intro-on #intro{display:block;position:fixed;inset:0;z-index:90;overflow:hidden} .intro-on{overflow:hidden}
-  .intro-on header,.intro-on .bar,.intro-on .say,.intro-on .cta,.intro-on .back,.intro-on .fig,.intro-on main>:not(.hero),.intro-on footer{visibility:hidden;opacity:0}
+  #intro{display:none} .intro-on #intro{display:block;position:fixed;inset:0;z-index:90;overflow:hidden;background:var(--color-bg)} .intro-on.brand #intro{background:transparent} .intro-on{overflow:hidden}
+  .intro-on header,.intro-on .bar,.intro-on .say,.intro-on .cta,.intro-on .back,.intro-on .fig,.intro-on .name,.intro-on main>:not(.hero),.intro-on footer{visibility:hidden;opacity:0}
   header,.bar,.say,.cta,.back,main>:not(.hero){transition:opacity var(--duration-cut) var(--ease-out) .25s}
-  .intro-on .slash{animation:none;clip-path:inset(100% 0 0)} .intro-on.brand .slash{clip-path:none;animation:cut var(--duration-cut) var(--ease-out) both}
+  .intro-on .slash{animation:none;clip-path:inset(100% 0 0)} .intro-on.brand .name{visibility:visible;opacity:1} .intro-on.brand .slash{clip-path:none;animation:cut var(--duration-cut) var(--ease-out) both}
   .ph{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;font:700 10vw/.86 var(--font-display);letter-spacing:-.045em;white-space:nowrap;text-align:center} .ph.on{display:flex} .ph span{display:block;overflow:hidden;padding:.04em .06em .16em;margin-bottom:-.14em} .ph b{display:block;font-weight:inherit}
   .ph1{background:var(--color-bg);color:var(--color-accent);font-size:min(27vw,52vh)} .ph2{background:var(--color-accent);color:var(--color-bg);font-size:min(19vw,52vh)} .ph3{background:var(--color-surface);color:var(--color-accent);font-size:min(13.6vw,52vh)}
   @media (orientation:portrait){.ph{justify-content:flex-start;padding-top:15vh}}

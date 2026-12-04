@@ -49,11 +49,13 @@ export function Intro() {
         if (i === scene) el.querySelectorAll("b").forEach((b, j) => { b.style.transform = `translateY(${(1 - easeOut((t - from - j * 70 + 60) / 420)) * 105}%)`; });
       });
       html.classList.toggle("brand", scene > 2);
+      const need = scene < 3 ? names[scene] : scene === 3 ? "jump" as Name : "camera" as Name;
+      if (!img[need]) return from; // freeze clock until this scene's sprite is ready
 
       if (scene < 3) { // designer, DJ, barber: medium shots, cut off by the bottom of the screen
         const n = names[scene], tall = vh > vw, h = Math.min(vh * (tall ? 0.63 : 0.96), vw * 1.4);
         sprite(n, p * sprites[n].n, vw / 2 + (p - 0.5) * h * (tall ? 0.2 : 0.55), vh + 2, h);
-        return;
+        return -1;
       }
       word.style.transform = "";
       const r = slot.getBoundingClientRect(), jump = Math.min(vh * 0.46, vw * 0.62);
@@ -70,6 +72,7 @@ export function Intro() {
         sprite("camera", Math.min(1, p / 0.94) * sprites.camera.n, lerp(r.left + r.width / 2, vw / 2, easeOut(p)) + (w * 0.15 * (g - 1)) / g, vh + (h - vh) * 0.5, h);
         ctx.globalAlpha = clamp((p - 0.88) / 0.12); ctx.fillStyle = ink; ctx.fillRect(0, 0, vw, vh); ctx.globalAlpha = 1;
       }
+      return -1;
     };
 
     const finish = (land: boolean) => {
@@ -80,14 +83,32 @@ export function Intro() {
       if (land) landing = setTimeout(() => html.classList.replace("landing", "landed"), 1000);
     };
     skip.current = () => finish(false);
-    const tick = (now: number) => { const t = now - start; if (t >= ENDS[4]) return finish(true); draw(t); raf = requestAnimationFrame(tick); };
+    const tick = (now: number) => {
+      const t = now - start;
+      if (t >= ENDS[4]) return finish(true);
+      const hold = draw(t);
+      if (hold >= 0) start = now - hold; // wait on this scene until its sprite lands
+      raf = requestAnimationFrame(tick);
+    };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") finish(false); };
     addEventListener("keydown", onKey);
 
     scrollTo(0, 0);
-    const load = Promise.all([document.fonts.ready, ...names.map(async (n) => { const i = new Image(); i.src = `/intro/${n}.webp`; await i.decode(); img[n] = i; })]);
+    phrases[0]?.classList.add("on"); // cover the page immediately; walk starts when the first sprite is ready
+    const decode = async (n: Name) => {
+      const i = new Image();
+      i.src = `/intro/${n}.webp`;
+      await i.decode();
+      img[n] = i;
+    };
+    names.slice(1).forEach((n) => { void decode(n).catch(() => {}); });
+    void document.fonts.ready; // don't block the walk on webfonts
     const limit = setTimeout(() => { if (!start) finish(false); }, LOAD_LIMIT);
-    load.then(() => { if (over) return; start = performance.now(); raf = requestAnimationFrame(tick); }, () => finish(false));
+    decode(names[0]).then(() => {
+      if (over) return;
+      start = performance.now();
+      raf = requestAnimationFrame(tick);
+    }, () => finish(false));
 
     return () => { // StrictMode re-runs effects, so cleanup only stops timers and lets the next run begin again
       over = true; cancelAnimationFrame(raf); clearTimeout(limit); removeEventListener("keydown", onKey); word.style.transform = "";

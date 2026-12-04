@@ -21,6 +21,9 @@ export const viewport: Viewport = { themeColor: "#101010" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
+      <head>
+        <link rel="preload" as="image" href="/intro/designer.webp" type="image/webp" fetchPriority="high" />
+      </head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: introBoot }} />
         <BagProvider>
