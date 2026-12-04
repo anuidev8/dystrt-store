@@ -1,0 +1,2 @@
+/** Runs before first paint so the page never flashes before the intro. Gives up if the intro never starts. */
+export const introBoot = `try{if(location.pathname==="/"&&!location.hash&&!sessionStorage.dystrtIntro&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var h=document.documentElement;h.classList.add("intro-on");setTimeout(function(){if(!h.dataset.intro)h.classList.remove("intro-on")},6000)}}catch(e){}`;
